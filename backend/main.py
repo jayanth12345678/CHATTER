@@ -13,6 +13,7 @@ from api.routes import health, sessions
 from contextlib import asynccontextmanager
 from db.redis import client, close_redis
 
+from api.routes import websocket
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,3 +38,4 @@ install_error_handlers(app)
 
 app.include_router(health.router)
 app.include_router(sessions.router)
+app.include_router(websocket.router)

@@ -31,11 +31,28 @@ async def close_redis() -> None:
     await client.aclose()
 
 
-async def set_value(key: str, value: str) -> None:
-    """Tiny key/value helper used by scripts/redis_smoke.py to learn the Redis model."""
-    await client.set(key, value)
+async def set_value(key: str, value: str, expiry: int | None = None) -> None:
+    await client.set(key, value, ex=expiry)
 
 
 async def get_value(key: str) -> str | None:
     """Read a key. Returns None when it is missing or has expired."""
     return await client.get(key)
+
+async def add_to_queue(queue_name: str, user_id: str) -> int:
+    return await client.rpush(queue_name, user_id)
+
+async def get_queue(queue_name: str) -> list[str]:
+    return await client.lrange(queue_name, 0, -1)
+
+async def pop_from_queue(queue_name: str) -> str | None:
+    return await client.lpop(queue_name)
+
+async def add_online_user(user_id: str) -> int:
+    return await client.sadd("online_users", user_id)
+
+async def get_online_users() -> set[str]:
+    return await client.smembers("online_users")
+
+async def remove_online_user(user_id: str) -> int:
+    return await client.srem("online_users", user_id)
