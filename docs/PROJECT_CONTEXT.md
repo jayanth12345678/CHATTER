@@ -12,6 +12,12 @@ An **anonymous 1:1 chat website**, inspired by <https://animochat.com/>:
 - Later: typing indicators, presence, reconnect, skip, mini-games, photo sharing with moderation, "Freedom Wall", reports/block.
 - UI styling inspiration: <https://jellykit.site/> — clean typography, token-driven CSS, minimal/privacy-first feel. We will turn that into `tokens.css` in the UI block, not now.
 
+## Repository
+
+- Remote: <https://github.com/jayanth12345678/CHATTER.git> (branch `main`).
+- Git root: `D:\JAYANTHCHAT\chatter` (not `backend/`). First commit: `d8cfd43`.
+- `.gitignore` excludes `venv/`, caches, `.env*` and `node_modules/`.
+
 ## Folder map
 
 | Path | Role |
