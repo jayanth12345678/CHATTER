@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine   # which packaged program to run
+    environment:
+      POSTGRES_USER: chatter
+      POSTGRES_PASSWORD: chatter
+      POSTGRES_DB: chatter
+    ports:
+      - "5433:5432"          # host port : container port
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # keep data across restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatter -d chatter"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    # Queue, presence and pub/sub are allowed to vanish on restart, so we keep
+    # persistence off. Postgres remains the only durable store.
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "6379:6379"          # host port : container port
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
