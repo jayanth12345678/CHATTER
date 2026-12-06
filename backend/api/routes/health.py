@@ -19,7 +19,8 @@ async def db_check() -> dict[str, str]:
     """Prove the REST service can reach Postgres."""
     return {"database": await check_connection()}
 
+
 @router.get("/redis-check")
 async def redis_check() -> dict[str, str]:
-    """Prove the REST service can reach Redis."""
+    """Prove the REST service can reach Redis (fails loudly via the error handlers)."""
     return {"redis": await check_redis()}

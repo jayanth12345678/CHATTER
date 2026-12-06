@@ -58,17 +58,17 @@ Key rule from the diagrams/ADRs: **the two FastAPI services share nothing in mem
 |---|---|
 | Entry point | `main.py` builds `FastAPI()`, installs error handlers, includes `health` + `sessions` routers. |
 | Errors | `api/errors.py` — one JSON shape: `{error:{code,message,...}}`; codes `HTTP_ERROR`, `VALIDATION_ERROR`, `DATABASE_UNAVAILABLE`, `INTERNAL`. |
-| Health | `GET /` → hello; `GET /db-check` → `SELECT 1` in Postgres. |
-| DB | `db/connection.py` — async SQLAlchemy engine, `postgresql+asyncpg://chatter:chatter@localhost:5433/chatter`. |
+| Health | `GET /` → hello; `GET /db-check` → `SELECT 1` in Postgres; `GET /redis-check` → `PING`. Both helpers fail loudly on connection errors. |
+| DB | `db/connection.py` — async SQLAlchemy engine, `postgresql+asyncpg://chatter:chatter@localhost:5433/chatter`. `db/redis.py` — async `redis.asyncio` pool at `redis://localhost:6379/0` (`decode_responses=True`), with `check_redis()`, `close_redis()`, and tiny `set_value`/`get_value` learning helpers. |
 | Tables | `models/entities.py` — `consents` (legal proof) and `sessions` (anonymous identity, token hash, status, last_seen_at, end_reason). |
 | Schemas | `schemas/session.py` — `SessionRequest` (`extra=forbid`, `age_confirmed: Literal[True]`), `SessionResponse`; terms/privacy version `2026-01-01`. |
 | Service | `services/session_service.py` — random token, SHA-256 hash (raw token never stored), random display name, consent+session in one transaction, resume by token hash, refreshes `last_seen_at`. |
 | Routes | `POST /v1/sessions` (201, sets `HttpOnly` cookie `chatter_session`, `SameSite=Lax`, `Secure` in prod, `no-store`); `GET /v1/sessions/me` (401 without cookie). |
 | Tables creation | `scripts/create_tables.py` — `Base.metadata.create_all` (safe to rerun). |
-| Tests | `tests/test_sessions.py` — 7 end-to-end tests via `ASGITransport`. `pytest.ini` sets asyncio auto mode. |
+| Tests | `tests/test_sessions.py` (7 end-to-end) + `tests/test_redis.py` (1 contract test with a fake). **8 passing.** `scripts/redis_smoke.py` is the manual live-Redis script (`python -m scripts.redis_smoke`). `pytest.ini` sets asyncio auto mode. |
 | Infra | Docker Postgres 16 on host port **5433** (`chatter-postgres-1`) and Redis 7 on host port **6379** (`chatter-redis-1`), both healthy. Redis persistence off — queue/presence are allowed to vanish on restart. |
-| Environment | Python 3.13.9. venv at `chatter/venv`. Installed: fastapi, uvicorn, sqlalchemy, asyncpg, pydantic, httpx, pytest, pytest-asyncio, websockets. **No Redis client installed yet.** |
-| Not present | No frontend in `chatter/` (there is one in `reference/frontend`). No WebSocket code. Redis runs in Docker but has **no Python client yet**. No RabbitMQ. No Nginx/Caddy. |
+| Environment | Python 3.13.9. venv at `chatter/venv`. Installed: fastapi, uvicorn, sqlalchemy, asyncpg, pydantic, httpx, pytest, pytest-asyncio, websockets, `redis 6.4.0` (async client). |
+| Not present | No frontend in `chatter/` (there is one in `reference/frontend`). No WebSocket code yet. No RabbitMQ. No Nginx/Caddy. |
 
 ## Decisions already made
 

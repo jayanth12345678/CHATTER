@@ -23,14 +23,19 @@ _Goal: learn what Redis is and get it running. No Python changes._
 - **Learn:** Redis is a separate in-memory store; it is not a replacement for Postgres. It will hold queue, presence, pub/sub and rate-limit keys that are allowed to disappear on restart.
 - **Verify:** `docker compose up -d redis` then `docker exec chatter-redis-1 redis-cli ping` → `PONG`.
 
-## Step 2 — Talk to Redis from Python 🚧 (current)
+## Step 2 — Talk to Redis from Python ✅ (done 2026-12-06)
 
 - Install `redis` (async client) into `chatter/venv`.
 - Add `db/redis.py` (connection URL + `check_redis()`) and `GET /redis-check`.
 - Add a test that does not need a live Redis (injected fake), so the suite stays fast.
 - **Learn:** connection pools, async clients, and why health checks are separate from liveness.
+- **Verified 2026-12-06:** `8 passed`; `python -m scripts.redis_smoke` → `Health: PONG`,
+  `Retrieved value: Hello Redis`; live `GET /redis-check` → `{"redis":"PONG"}`.
+- Fixed during review: health check raises instead of returning "unavailable" with HTTP 200;
+  `test_redis.py` is now a real pytest test with a fake, and the manual script moved to
+  `scripts/redis_smoke.py`.
 
-## Step 3 — Freeze the WS contract ⬜
+## Step 3 — Freeze the WS contract 🚧 (current)
 
 - `docs/PROTOCOL.md` v0.1 → v1 (we already have the draft; confirm the first events we will support).
 - `realtime/envelope.py`: `{type, seq, payload}` Pydantic models + encode/decode.
