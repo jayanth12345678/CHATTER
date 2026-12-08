@@ -8,9 +8,14 @@ class ConnectionManager:
         await websocket.accept()
         self.active_connections[user_id] = websocket
 
-    def disconnect(self, user_id: str, websocket: WebSocket):
+
+    def disconnect(self, user_id: str, websocket: WebSocket) -> bool:
         if self.active_connections.get(user_id) is websocket:
             self.active_connections.pop(user_id, None)
+            return True
+
+        return False
+
 
 
     async def send_personal_message(self, message: str, user_id: str):

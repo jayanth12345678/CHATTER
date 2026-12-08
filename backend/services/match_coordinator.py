@@ -8,8 +8,14 @@ class MatchCoordinator:
         self.room_manager = RoomManager()
 
     def request_match(self,user_id):
+        existing_room_id = self.room_manager.user_rooms.get(user_id)
+
+        if existing_room_id is not None:
+            return existing_room_id
 
         self.matchmaking.join_queue(user_id)
+
+
         matched_users = self.matchmaking.find_match()
 
         if matched_users is None:

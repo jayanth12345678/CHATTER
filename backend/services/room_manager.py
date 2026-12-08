@@ -17,3 +17,32 @@ class RoomManager:
         self.user_rooms[user_2] = room_id
 
         return room_id
+
+    def remove_user_from_room(self, user_id):
+
+        room_id = self.user_rooms.get(user_id)
+
+        if room_id is None:
+            return None
+
+        members = self.rooms.get(room_id)
+
+        if members is None:
+            return None
+
+        partner_id = next(
+            (member for member in members if member != user_id),
+            None
+        )
+
+        if user_id in members:
+            members.remove(user_id)
+
+        self.user_rooms.pop(user_id, None)
+
+        if partner_id is not None:
+            self.user_rooms.pop(partner_id, None)
+
+        self.rooms.pop(room_id, None)
+
+        return partner_id
